@@ -17,15 +17,23 @@ module "eks" {
 
   # Core cluster components, kept up to date
   addons = {
-    coredns    = { most_recent = true }
-    kube-proxy = { most_recent = true }
-    vpc-cni    = { most_recent = true }
+    coredns = { most_recent = true }
+
+    kube-proxy = {
+      most_recent    = true
+      before_compute = true # install BEFORE the worker nodes
+    }
+
+    vpc-cni = {
+      most_recent    = true
+      before_compute = true # nodes need networking to become Ready
+    }
   }
 
   # The worker machines
   eks_managed_node_groups = {
     default = {
-      instance_types = ["m7i-flex.large"]
+      instance_types = ["m7i-flex.large"] # Free plan eligible
       min_size       = 1
       max_size       = 3
       desired_size   = 2
