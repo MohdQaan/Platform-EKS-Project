@@ -24,7 +24,7 @@ provider "aws" {
 variable "github_repo" {
   description = "GitHub repo allowed to assume the role, as OWNER/REPO"
   type        = string
-  default     = "MohdQaan/platform-eks-gitops"
+  default     = "MohdQaan/Platform-EKS-Project"
 }
 
 # 1. Tell AWS to trust tokens signed by GitHub Actions
