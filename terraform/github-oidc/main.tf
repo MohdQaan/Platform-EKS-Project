@@ -21,10 +21,10 @@ provider "aws" {
   region = "us-east-1"
 }
 
-variable "github_repo" {
-  description = "GitHub repo allowed to assume the role, as OWNER/REPO"
+variable "github_subject_prefix" {
+  description = "Immutable repo identity as used in the GitHub OIDC sub claim: OWNER@OWNER_ID/REPO@REPO_ID"
   type        = string
-  default     = "MohdQaan/Platform-EKS-Project"
+  default     = "MohdQaan@123437484/Platform-EKS-Project@1471558332"
 }
 
 # 1. Tell AWS to trust tokens signed by GitHub Actions
@@ -52,10 +52,7 @@ data "aws_iam_policy_document" "plan_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:${var.github_repo}:pull_request",
-        "repo:MohdQaan@123437484/Platform-EKS-Project@1471558332:pull_request",
-      ]
+      values   = ["repo:${var.github_subject_prefix}:pull_request"]
     }
   }
 }
