@@ -37,3 +37,36 @@ jobs:
       - name: Validate
         working-directory: terraform/envs/${{ matrix.env }}
         run: terraform validate
+
+  plan:
+    needs: [fmt, validate]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, stage, prod]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "^1.10.0"
+          terraform_wrapper: false
+      - name: Get temporary AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Show who we are
+        run: aws sts get-caller-identity --query Arn --output text
+      - name: Init
+        working-directory: terraform/envs/${{ matrix.env }}
+        run: terraform init -input=false
+      - name: Plan
+        working-directory: terraform/envs/${{ matrix.env }}
+        run: |
+          terraform plan -lock=false -input=false -no-color | tee plan.txt
+          echo "### ${{ matrix.env }}" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^Plan:|^No changes" plan.txt >> "$GITHUB_STEP_SUMMARY" || true
