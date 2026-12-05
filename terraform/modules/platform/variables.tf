@@ -43,3 +43,9 @@ variable "node_desired_size" {
   type    = number
   default = 2
 }
+
+variable "admin_principal_arns" {
+  description = "IAM users or roles that get Kubernetes cluster-admin through EKS access entries"
+  type        = list(string)
+  default     = []
+}
