@@ -1,0 +1,48 @@
+name: terraform-apply
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do in the dev environment"
+        type: choice
+        options: [apply, destroy]
+        default: apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dev-apply
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "^1.10.0"
+          terraform_wrapper: false
+      - name: Get temporary AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Init
+        working-directory: terraform/envs/dev
+        run: terraform init -input=false
+      - name: Apply
+        if: inputs.action == 'apply'
+        working-directory: terraform/envs/dev
+        run: terraform apply -auto-approve -input=false
+      - name: Destroy
+        if: inputs.action == 'destroy'
+        working-directory: terraform/envs/dev
+        run: terraform destroy -auto-approve -input=false
