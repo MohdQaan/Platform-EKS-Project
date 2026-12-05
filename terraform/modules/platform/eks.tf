@@ -13,6 +13,18 @@ module "eks" {
   endpoint_public_access                   = true
   enable_cluster_creator_admin_permissions = true
 
+  access_entries = {
+    for i, arn in var.admin_principal_arns : "admin-${i}" => {
+      principal_arn = arn
+      policy_associations = {
+        admin = {
+          policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          access_scope = { type = "cluster" }
+        }
+      }
+    }
+  }
+
   addons = {
     coredns    = { most_recent = true }
     kube-proxy = { most_recent = true, before_compute = true }
