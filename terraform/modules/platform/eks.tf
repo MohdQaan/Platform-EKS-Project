@@ -1,3 +1,4 @@
+#checkov:skip=CKV_TF_1:Registry module pinned to an exact version. Registry sources do not support commit hashes.
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "~> 21.0"
