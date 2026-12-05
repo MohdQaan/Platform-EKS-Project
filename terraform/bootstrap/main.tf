@@ -16,6 +16,11 @@ provider "aws" {
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "tfstate" {
+
+  #checkov:skip=CKV2_AWS_62:No consumer for bucket event notifications
+  #checkov:skip=CKV_AWS_144:Cross-region replication adds cost. Versioning already protects against overwrites and deletes.
+  #checkov:skip=CKV_AWS_145:State is encrypted with SSE-S3 (AES256). A KMS key adds monthly cost for a single-account learning project.
+  #checkov:skip=CKV_AWS_18:Access logging needs a second bucket. Accepted for a single-owner state bucket.
   bucket = "tfstate-${data.aws_caller_identity.current.account_id}-us-east-1"
 
   lifecycle {
@@ -58,5 +63,24 @@ resource "aws_s3_bucket_public_access_block" "tfstate" {
 
 output "state_bucket" {
   value = aws_s3_bucket.tfstate.bucket
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+
+  rule {
+    id     = "expire-old-state-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
 }
 

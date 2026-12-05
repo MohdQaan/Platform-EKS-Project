@@ -101,3 +101,9 @@ resource "aws_iam_role_policy_attachment" "apply_admin" {
   role       = aws_iam_role.github_apply.name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
+
+resource "aws_iam_role_policy_attachment" "apply_admin" {
+  #checkov:skip=CKV_AWS_274:Apply role needs broad rights to create IAM and network resources. Reachable only through the approval-gated dev-apply environment from main.
+  role       = aws_iam_role.github_apply.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
