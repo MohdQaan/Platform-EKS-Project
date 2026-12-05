@@ -14,5 +14,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Scan Terraform with Checkov (report only for now)
-        run: pipx run checkov -d terraform --framework terraform --compact --quiet --soft-fail
+      - name: Scan Terraform with Checkov
+        run: pipx run checkov -d terraform --framework terraform --compact --quiet

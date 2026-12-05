@@ -1,6 +1,5 @@
-#checkov:skip=CKV_TF_1:Registry module pinned to an exact version. Registry sources do not support commit hashes.
-
 module "vpc" {
+  #checkov:skip=CKV_TF_1:Registry module pinned to an exact version. Registry sources do not support commit hashes.
   source  = "terraform-aws-modules/vpc/aws"
   version = "~> 6.0"
 
