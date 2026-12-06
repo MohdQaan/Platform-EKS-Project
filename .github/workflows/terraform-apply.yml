@@ -21,6 +21,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: dev-apply
+    env:
+      TF_VAR_admin_principal_arns: '["${{ vars.ADMIN_PRINCIPAL_ARN }}"]'
     permissions:
       id-token: write
       contents: read
