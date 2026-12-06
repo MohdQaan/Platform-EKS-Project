@@ -35,7 +35,7 @@ kubectl -n argocd create secret generic repo-k8s-apps \
 kubectl -n argocd label secret repo-k8s-apps argocd.argoproj.io/secret-type=repository --overwrite
 
 echo "==> Creating the demo Application"
-kubectl apply -f "$APP_FILE"
+kubectl apply -f argocd/applications/
 
 echo "Done. Open the UI with: kubectl port-forward svc/argocd-server -n argocd 8888:443"
 echo "Admin password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo"
