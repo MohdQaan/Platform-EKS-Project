@@ -1,0 +1,10 @@
+# Default owner for everything
+*                         @MohdQaan
+
+# Higher-risk areas get an explicit owner.
+# In a team, replace with groups such as @your-org/platform-team and @your-org/security-team.
+/terraform/envs/prod/     @MohdQaan
+/terraform/github-oidc/   @MohdQaan
+/terraform/bootstrap/     @MohdQaan
+/.github/workflows/       @MohdQaan
+/policies/                @MohdQaan
