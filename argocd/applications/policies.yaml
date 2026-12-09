@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/MohdQaan/Platform-EKS-Project.git
     targetRevision: main
-    path: policies
+    path: policies/overlays/dev
   destination:
     server: https://kubernetes.default.svc
     namespace: kyverno
