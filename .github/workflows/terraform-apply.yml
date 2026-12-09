@@ -3,29 +3,37 @@ name: terraform-apply
 on:
   workflow_dispatch:
     inputs:
-      action:
-        description: "What to do in the dev environment"
+      env:
+        description: "Environment"
         type: choice
-        options: [apply, destroy]
-        default: apply
+        options: [dev, stage, prod]
+        default: dev
+      action:
+        description: "plan is a safe dry run"
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
 
 permissions:
   contents: read
 
 concurrency:
-  group: terraform-dev
+  group: terraform-${{ inputs.env }}
   cancel-in-progress: false
 
 jobs:
   run:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !(inputs.env == 'prod' && inputs.action == 'destroy')
     runs-on: ubuntu-latest
-    environment: dev-apply
-    env:
-      TF_VAR_admin_principal_arns: '["${{ vars.ADMIN_PRINCIPAL_ARN }}"]'
+    environment: ${{ inputs.env }}-apply
     permissions:
       id-token: write
       contents: read
+    env:
+      TF_VAR_admin_principal_arns: '["${{ vars.ADMIN_PRINCIPAL_ARN }}"]'
+    defaults:
+      run:
+        working-directory: terraform/envs/${{ inputs.env }}
     steps:
       - uses: actions/checkout@v6
       - uses: hashicorp/setup-terraform@v4
@@ -35,16 +43,17 @@ jobs:
       - name: Get temporary AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          role-to-assume: ${{ inputs.env == 'dev' && vars.APPLY_ROLE_ARN_DEV || inputs.env == 'stage' && vars.APPLY_ROLE_ARN_STAGE || vars.APPLY_ROLE_ARN_PROD }}
           aws-region: us-east-1
+          mask-aws-account-id: true
       - name: Init
-        working-directory: terraform/envs/dev
         run: terraform init -input=false
+      - name: Plan
+        if: inputs.action == 'plan'
+        run: terraform plan -input=false -no-color
       - name: Apply
         if: inputs.action == 'apply'
-        working-directory: terraform/envs/dev
         run: terraform apply -auto-approve -input=false
       - name: Destroy
         if: inputs.action == 'destroy'
-        working-directory: terraform/envs/dev
         run: terraform destroy -auto-approve -input=false

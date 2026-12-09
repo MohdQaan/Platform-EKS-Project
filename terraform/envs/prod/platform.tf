@@ -11,4 +11,6 @@ module "platform" {
   node_min_size     = 2
   node_max_size     = 5
   node_desired_size = 3
+
+  admin_principal_arns = var.admin_principal_arns
 }
