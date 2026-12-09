@@ -68,7 +68,13 @@ resource "aws_iam_role_policy_attachment" "plan_readonly" {
   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
+locals {
+  environments = toset(["dev", "stage", "prod"])
+}
+
 data "aws_iam_policy_document" "apply_trust" {
+  for_each = local.environments
+
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
 
@@ -86,24 +92,23 @@ data "aws_iam_policy_document" "apply_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_subject_prefix}:environment:dev-apply"]
+      values   = ["repo:${var.github_subject_prefix}:environment:${each.key}-apply"]
     }
   }
 }
 
-resource "aws_iam_role" "github_apply" {
-  name                 = "github-actions-terraform-apply"
-  assume_role_policy   = data.aws_iam_policy_document.apply_trust.json
+resource "aws_iam_role" "apply" {
+  for_each = local.environments
+
+  name                 = "github-actions-terraform-apply-${each.key}"
+  assume_role_policy   = data.aws_iam_policy_document.apply_trust[each.key].json
   max_session_duration = 3600
 }
 
 resource "aws_iam_role_policy_attachment" "apply_admin" {
-  role       = aws_iam_role.github_apply.name
-  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
-}
+  #checkov:skip=CKV_AWS_274:Apply roles need broad rights to create IAM and network resources. Each is reachable only through its own approval-gated GitHub environment from main.
+  for_each = local.environments
 
-resource "aws_iam_role_policy_attachment" "apply_admin" {
-  #checkov:skip=CKV_AWS_274:Apply role needs broad rights to create IAM and network resources. Reachable only through the approval-gated dev-apply environment from main.
-  role       = aws_iam_role.github_apply.name
+  role       = aws_iam_role.apply[each.key].name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
