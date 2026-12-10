@@ -112,3 +112,67 @@ resource "aws_iam_role_policy_attachment" "apply_admin" {
   role       = aws_iam_role.apply[each.key].name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
+
+variable "app_repo_subject_prefix" {
+  description = "Immutable identity of the app repo: OWNER@OWNER_ID/REPO@REPO_ID"
+  type        = string
+  default     = "MohdQaan@123437484/shopnest-app@1491059850" # replace <REPO_ID> with the number from Step 2
+}
+
+data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "ecr_push_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.app_repo_subject_prefix}:ref:refs/heads/main"]
+    }
+  }
+}
+
+resource "aws_iam_role" "ecr_push" {
+  name               = "github-actions-ecr-push-shopnest"
+  assume_role_policy = data.aws_iam_policy_document.ecr_push_trust.json
+}
+
+data "aws_iam_policy_document" "ecr_push" {
+  statement {
+    sid       = "AuthToken"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "PushToShopnestRepos"
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:InitiateLayerUpload",
+      "ecr:UploadLayerPart",
+      "ecr:CompleteLayerUpload",
+      "ecr:PutImage",
+      "ecr:DescribeImages",
+      "ecr:DescribeImageScanFindings",
+    ]
+    resources = ["arn:aws:ecr:us-east-1:${data.aws_caller_identity.current.account_id}:repository/shopnest/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "ecr_push" {
+  name   = "ecr-push"
+  role   = aws_iam_role.ecr_push.id
+  policy = data.aws_iam_policy_document.ecr_push.json
+}
