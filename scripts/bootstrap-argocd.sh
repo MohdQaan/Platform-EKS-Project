@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CLUSTER_NAME="${CLUSTER_NAME:-dev-eks}"
+ENV="${ENV:-dev}"
+case "$ENV" in dev|stage|prod) ;; *) echo "ENV must be dev, stage or prod"; exit 1 ;; esac
+CLUSTER_NAME="${CLUSTER_NAME:-${ENV}-eks}"
 REGION="${REGION:-us-east-1}"
 REPO_URL="${REPO_URL:-git@github.com:MohdQaan/k8s-apps.git}"
 KEY_FILE="${KEY_FILE:-$HOME/.ssh/argocd-k8s-apps}"
