@@ -9,6 +9,15 @@ spec:
     repoURL: git@github.com:MohdQaan/k8s-apps.git
     targetRevision: main
     path: apps/shopnest/overlays/dev
+    kustomize:
+      patches:
+        - target:
+            kind: ExternalSecret
+            name: shopnest-db
+          patch: |-
+            - op: replace
+              path: /spec/data/0/remoteRef/key
+              value: __DB_MASTER_SECRET_ARN__
   destination:
     server: https://kubernetes.default.svc
     namespace: shopnest
@@ -16,3 +25,9 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    retry:
+      limit: 10
+      backoff:
+        duration: 20s
+        factor: 2
+        maxDuration: 5m

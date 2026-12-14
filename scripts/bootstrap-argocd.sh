@@ -38,7 +38,17 @@ kubectl -n argocd label secret repo-k8s-apps argocd.argoproj.io/secret-type=repo
 
 echo "==> Creating the demo Application"
 kubectl apply -f argocd/applications/
-kubectl apply -f "argocd/envs/${ENV}/"
+DB_SECRET_ARN=$(aws rds describe-db-instances \
+  --region "$REGION" \
+  --db-instance-identifier "${ENV}-shopnest-db" \
+  --query 'DBInstances[0].MasterUserSecret.SecretArn' --output text) || {
+  echo "Could not find the ${ENV}-shopnest-db database. Has the cluster been applied?"; exit 1; }
+if [ -z "$DB_SECRET_ARN" ] || [ "$DB_SECRET_ARN" = "None" ]; then
+  echo "Database has no managed master secret"; exit 1
+fi
+for f in "argocd/envs/${ENV}"/*.yaml; do
+  sed "s#__DB_MASTER_SECRET_ARN__#${DB_SECRET_ARN}#g" "$f" | kubectl apply -f -
+done
 
 echo "Done. Open the UI with: kubectl port-forward svc/argocd-server -n argocd 8888:443"
 echo "Admin password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo"
