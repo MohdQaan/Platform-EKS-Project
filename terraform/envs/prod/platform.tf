@@ -13,4 +13,8 @@ module "platform" {
   node_desired_size = 3
 
   admin_principal_arns = var.admin_principal_arns
+
+  db_multi_az              = true
+  db_deletion_protection   = true
+  db_backup_retention_days = 7
 }

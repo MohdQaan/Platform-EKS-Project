@@ -49,3 +49,28 @@ variable "admin_principal_arns" {
   type        = list(string)
   default     = []
 }
+
+variable "db_instance_class" {
+  type    = string
+  default = "db.t4g.micro"
+}
+
+variable "db_engine_version" {
+  type    = string
+  default = "16"
+}
+
+variable "db_multi_az" {
+  type    = bool
+  default = false
+}
+
+variable "db_deletion_protection" {
+  type    = bool
+  default = false
+}
+
+variable "db_backup_retention_days" {
+  type    = number
+  default = 1
+}

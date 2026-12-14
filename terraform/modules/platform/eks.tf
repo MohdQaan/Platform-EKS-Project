@@ -28,7 +28,12 @@ module "eks" {
   addons = {
     coredns    = { most_recent = true }
     kube-proxy = { most_recent = true, before_compute = true }
-    vpc-cni    = { most_recent = true, before_compute = true }
+    vpc-cni = {
+      most_recent          = true
+      before_compute       = true
+      configuration_values = jsonencode({ enableNetworkPolicy = "true" })
+    }
+    eks-pod-identity-agent = { most_recent = true, before_compute = true }
   }
 
   eks_managed_node_groups = {
