@@ -8,7 +8,7 @@ REGION="${REGION:-us-east-1}"
 REPO_URL="${REPO_URL:-git@github.com:MohdQaan/k8s-apps.git}"
 KEY_FILE="${KEY_FILE:-$HOME/.ssh/argocd-k8s-apps}"
 ARGOCD_VERSION="${ARGOCD_VERSION:-v3.6.4}"
-APP_FILE="argocd/applications/demo.yaml"
+APP_FILE="argocd/applications/external-secrets.yaml"
 
 [ -f "$KEY_FILE" ] || { echo "Deploy key not found: $KEY_FILE"; exit 1; }
 [ -f "$APP_FILE" ] || { echo "Run this from the repo root"; exit 1; }
